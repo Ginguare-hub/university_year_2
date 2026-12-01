@@ -79,52 +79,6 @@ int isCorrectLiteral(char *text)
     return isCorrect;
 }
 
-// void findLiterals(char *text)
-// {
-//     int state = 0, literalsCount = 0;
-//     int validCharLen = 0;
-
-//     int i = 0;
-//     while (text[i] != '\0')
-//     {
-//         if (getCharType(text[i]) == ctQuote)
-//         {
-//             state = 1;
-//             validCharLen = 0;
-
-//             _Bool isValid = 0;
-//             for (int j = i; text[j] != '\0'; j++)
-//             {
-//                 state = states[state][getCharType(text[j])];
-//                 validCharLen++;
-
-//                 if (state == 0)
-//                 {
-//                     validCharLen = 0;
-//                     break;
-//                 }
-
-//                 if (isFinalState[state] == 1)
-//                 {
-//                     printf("[%d] %.*s\n", i, validCharLen, &text[i]);
-//                     i = i + validCharLen;
-//                     literalsCount++;
-//                 }
-//             }
-
-//             if (isValid)
-//             {
-//                 printf("%.*s\n", validCharLen, &text[i]);
-//                 i = i + validCharLen;
-//                 literalsCount++;
-//             }
-//         }
-
-//         i++;
-//     }
-//     printf("Количество найденных подстрок: %d", literalsCount);
-// }
-
 void findLiterals(char *text)
 {
     int state = 0, literalsCount = 0;
