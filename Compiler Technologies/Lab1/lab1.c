@@ -101,10 +101,12 @@ void findLiterals(char *text)
                     break;
                 }
 
-                if (isFinalState[state] == 1)
+                if (isFinalState[state] == 1 /*&& (text[j+1] == '\0' || states[state][getCharType(text[j+1])] == 0) */)
                 {
                     printf("%d. [%d] %.*s\n", literalsCount + 1, i, validCharLen, &text[i]);
                     literalsCount++;
+                    // i = j + 1;
+                    // break;
                 }
             }
         }
