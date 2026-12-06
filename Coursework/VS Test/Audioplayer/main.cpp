@@ -9,17 +9,21 @@
 #include <TGUI/TGUI.hpp>
 #include <TGUI/Backend/SFML-Graphics.hpp>
 
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 
 void resizeApp(sf::RenderWindow& window, float scale);
 void toggleMusicPlayback(bool& isPlaying, sf::Music& music, tgui::Button::Ptr button);
+int playPickedSoundtrack(sf::Music& music, std::string path, bool& isFileLoaded);
+void updateButton(tgui::Button::Ptr button, const sf::Music& music);
 
 int main()
 {
     // Constants
     const float DEF_VOLUME{ 50.f };
-    const tgui::Layout DEF_BUTTON_WIDTH { 110 };
-    const tgui::Layout DEF_BUTTON_HEIGHT{ 75 };
+    const tgui::Layout DEF_BUTTON_WIDTH { 120 };
+    const tgui::Layout DEF_BUTTON_HEIGHT{ 50 };
 
 
     // Variables 
@@ -32,6 +36,7 @@ int main()
 
     tgui::Gui gui{ window };
     sf::Music music;
+    bool isFileLoaded{ false };
 
     // Slider
     auto musicSlider = tgui::Slider::create(0, 100);
@@ -39,18 +44,8 @@ int main()
     musicSlider->setPosition(200, 300);
     gui.add(musicSlider);
 
-    if (!music.openFromFile("C:\\Users\\Vladyslav\\Desktop\\01. Key.mp3"))
-    {
-        std::cerr << "ERROR - music file cannot be opeden\n";
-        return -1;
-    }
-    else
-    {
-        std::cout << "Music file opened and playing\n";
-    }
 
     music.setVolume(DEF_VOLUME);
-    music.play();
     std::cout << "Volume = " << music.getVolume() << "\n";
 
 
@@ -68,16 +63,72 @@ int main()
     bool isPlaying{ true };
 
     // Playback Button
-    tgui::Button::Ptr playback = tgui::Button::create();
-    playback->setPosition({ "50%", "75%"});
-    playback->setSize(DEF_BUTTON_WIDTH, DEF_BUTTON_HEIGHT);
-    playback->setScale(uiScale);
-    gui.add(playback);
+    tgui::Button::Ptr playbackButton = tgui::Button::create();
+    playbackButton->setPosition({ "50%", "75%"});
+    playbackButton->setSize(DEF_BUTTON_WIDTH, DEF_BUTTON_HEIGHT);
+    playbackButton->setScale(uiScale);
+    playbackButton->setText("Pause");
+    gui.add(playbackButton);
+    updateButton(playbackButton, music);
 
-    playback->onClick([&]()
+    playbackButton->onClick([&]()
     {
         //std::cerr << "Button with caption " << text << " was pressed\n";
-        toggleMusicPlayback(isPlaying, music, playback);
+        if (isFileLoaded)
+        {
+            toggleMusicPlayback(isPlaying, music, playbackButton);
+        }
+    });
+
+    tgui::Button::Ptr pickSoundtrackButton = tgui::Button::create();
+    pickSoundtrackButton->setPosition({ "10%", "10%" });
+    pickSoundtrackButton->setSize(DEF_BUTTON_WIDTH, DEF_BUTTON_HEIGHT);
+    pickSoundtrackButton->setScale(uiScale);
+    pickSoundtrackButton->setText("Pick soundtrack");
+    gui.add(pickSoundtrackButton);
+
+    pickSoundtrackButton->onClick([&]()
+    {
+        // Portable file dialog, crossplatform
+        std::vector<std::string> files = pfd::open_file(
+            "Select music",
+            "",                      // Поискать автозапуск с папки "Музыка"
+            {
+                "Music files", "*.mp3 *.wav *.flac",
+                "All files", "*"
+            },
+            pfd::opt::multiselect
+        ).result();
+
+        if (!files.empty())
+        {
+            std::cout << "User selected file: \"" << files[0] << "\"\n";
+            if (playPickedSoundtrack(music, files[0], isFileLoaded))
+            {
+                music.play();
+            }
+
+        }
+
+        // directory and playlists
+        std::filesystem::path playlist = "playlists\\playlist1.txt";
+        std::filesystem::create_directories(playlist.parent_path());
+        std::ofstream out(playlist);
+        std::cout << "PATH: "  << playlist << "\n";
+
+        if (!out)
+        {
+            std::cerr << "ERROR: file of playlist is not opened correctly\n";
+        }
+        else
+        {
+            for (std::string s : files)
+                out << s << "\n";
+        }
+
+            
+
+        updateButton(playbackButton, music);
     });
 
     while (window.isOpen())
@@ -108,7 +159,10 @@ int main()
 
                 if (event->getIf<sf::Event::KeyPressed>()->code == sf::Keyboard::Key::Space)
                 {
-                    toggleMusicPlayback(isPlaying, music, playback);
+                    if (isFileLoaded)
+                    {
+                        toggleMusicPlayback(isPlaying, music, playbackButton);
+                    }
                 }
 
             }
@@ -141,6 +195,21 @@ int main()
     return 0;
 }
 
+int playPickedSoundtrack(sf::Music& music, std::string path, bool &isFileLoaded)
+{
+    if (!music.openFromFile(path))
+    {
+        //isFileLoaded = false;
+        std::cerr << "ERROR - music file cannot be opeden\n";
+        return -1;
+    }
+    isFileLoaded = true;
+    std::cout << "Music file opened and playing\n";
+    music.play();
+
+    return 0;
+}
+
 void resizeApp(sf::RenderWindow& window, float scale)
 {
     const int DEF_WIDTH { 960 };
@@ -154,28 +223,36 @@ void resizeApp(sf::RenderWindow& window, float scale)
     window.setSize(newSize);
 }
 
-void toggleMusicPlayback(bool& isPlaying, sf::Music& music, tgui::Button::Ptr button)
+void updateButton(tgui::Button::Ptr button, const sf::Music& music)
 {
-    isPlaying = !isPlaying;
-    if (isPlaying)
-    {
-        std::cout << "Music playing\n";
-        music.play();
-    }
-    else
-    {
-        std::cout << "Music paused\n";
-        music.pause();
-    }
-
-    if (isPlaying)
+    if (music.getStatus() == sf::SoundSource::Status::Playing)
     {
         button->setText("Pause");
+        std::cout << "Button updated - \"Pause\"\n";
     }
     else
     {
         button->setText("Play");
+        std::cout << "Button updated - \"Play\"\n";
     }
+}
+
+void toggleMusicPlayback(bool& isPlaying, sf::Music& music, tgui::Button::Ptr button)
+{
+    if (music.getStatus() != sf::SoundSource::Status::Playing)
+    {
+        isPlaying = !isPlaying;
+        music.play();
+        std::cout << "Music playing\n";
+    }
+    else
+    {
+        isPlaying = !isPlaying;
+        std::cout << "Music paused\n";
+        music.pause();
+    }
+
+    updateButton(button, music);
 }
 
 class AppSettings
