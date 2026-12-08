@@ -372,8 +372,10 @@ char *yytext;
 #line 1 "lab2.l"
 #define INITIAL 0
 #line 4 "lab2.l"
+    #include <string.h>
     int literalCount = 0;
-#line 377 "lex.yy.c"
+    char my_str[256];
+#line 379 "lex.yy.c"
 
 /* Macros after this point can all be overridden by user definitions in
  * section 1.
@@ -524,10 +526,10 @@ YY_DECL
 	register char *yy_cp, *yy_bp;
 	register int yy_act;
 
-#line 7 "lab2.l"
+#line 9 "lab2.l"
 
 
-#line 531 "lex.yy.c"
+#line 533 "lex.yy.c"
 
 	if ( yy_init )
 		{
@@ -612,33 +614,87 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 9 "lab2.l"
+#line 11 "lab2.l"
 ;
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 11 "lab2.l"
+#line 13 "lab2.l"
 ;
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 13 "lab2.l"
-{
+#line 15 "lab2.l"
+{  
         literalCount++; 
-        printf("%.*s\n", yyleng-2, yytext+1); 
+
+        memcpy(my_str, yytext+1, yyleng-2);
+
+        int plannedIdx = 0;
+        _Bool isSkipped = 0;
+        for (int realIdx = 0; realIdx < yyleng-2; realIdx++)
+        {
+            isSkipped = 0;
+
+            if (my_str[realIdx] == '\\')
+            {
+                if (my_str[realIdx+1] == 'n')
+                {
+                   my_str[plannedIdx] = '\n';
+                   isSkipped = 1; 
+                }
+
+                if (my_str[realIdx+1] == '\\')
+                {
+                    my_str[plannedIdx] = '\\';
+                    isSkipped = 1;
+                }
+
+                if (my_str[realIdx+1] == 't')
+                {
+                    my_str[plannedIdx] = '\t';
+                    isSkipped = 1;
+                }
+
+                if (my_str[realIdx+1] == '\"')
+                {
+                    my_str[plannedIdx] = '\"';
+                    isSkipped = 1;
+                }
+
+                if (my_str[realIdx+1] == '\n')
+                {
+                    realIdx++;
+                    continue; 
+                }
+            }
+
+            if (isSkipped)
+            {
+                realIdx++;
+            }
+            else
+            {
+                my_str[plannedIdx] = my_str[realIdx];
+            }
+            plannedIdx++;
+        }
+        my_str[plannedIdx] = '\0';
+
+        printf("%s\n", my_str);
     }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 18 "lab2.l"
-;
+#line 74 "lab2.l"
+; 
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 20 "lab2.l"
+#line 76 "lab2.l"
 ECHO;
 	YY_BREAK
-#line 642 "lex.yy.c"
+#line 698 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1524,12 +1580,14 @@ int main()
 	return 0;
 	}
 #endif
-#line 20 "lab2.l"
+#line 76 "lab2.l"
+
+
 
 
 int main(void)
 {
     yylex();
-    printf("Count of literals: %d", literalCount);
+    printf("Count of literals: %d\n", literalCount);
     return 0;
 }
