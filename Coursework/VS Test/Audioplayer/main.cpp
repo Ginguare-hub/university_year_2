@@ -167,15 +167,10 @@ int main()
 
             }
 
-
-
-
-
-
         }
 
 
-
+        // Slider slides
         if (music.getDuration().asSeconds() > 0)
         {
             float progress =
@@ -185,8 +180,6 @@ int main()
             musicSlider->setValue(progress);
         }
 
-
-        
         window.clear();
         gui.draw();
         window.display();
@@ -214,12 +207,12 @@ void resizeApp(sf::RenderWindow& window, float scale)
 {
     const int DEF_WIDTH { 960 };
     const int DEF_HEIGHT{ 540 };
-
+    
     sf::Vector2u newSize{
         static_cast<unsigned int>(DEF_WIDTH * scale),
         static_cast<unsigned int>(DEF_HEIGHT * scale)
     };
-
+    
     window.setSize(newSize);
 }
 
