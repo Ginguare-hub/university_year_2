@@ -12,7 +12,7 @@
 
 "//"([^\n]|\\\n)*           ;
 
-\"([^"\\\n]|\\(.|\n))*\"    {  
+\"([^"\\\n]|\\(.|\n))*\"    {
         literalCount++; 
 
         memcpy(my_str, yytext+1, yyleng-2);
@@ -74,8 +74,6 @@
 .|\n                   ; 
 
 %%
-
-
 
 int main(void)
 {
