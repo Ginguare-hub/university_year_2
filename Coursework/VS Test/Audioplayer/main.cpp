@@ -105,6 +105,10 @@ bool isMusicLoaded{ false };
 bool shouldAutoPlay{ false };
 bool shouldForceProgressSlider{ true };
 
+template<typename T>
+void setFocusBehavior(T& widget);
+template<typename T>
+void setMouseHoverBehavior(T& widget);
 
 int main()
 {
@@ -116,6 +120,8 @@ int main()
     tgui::Gui gui{ window };
     sf::Music music;
     music.setVolume(50.f);
+
+    window.setFramerateLimit( 30 );
 
     tgui::Slider::Ptr progressSlider = tgui::Slider::create(0., 100.);
     tgui::Slider::Ptr volumeSlider = tgui::Slider::create(0., 100.);
@@ -135,7 +141,7 @@ int main()
 
     volumeSlider->setPosition({ "80%", "parent.size-50" });
     volumeSlider->setSize({ "15%", "8" });
-    volumeSlider->setValue(50.f);
+    volumeSlider->setValue(music.getVolume());
 
     playbackButton->setOrigin({ 0.5, 0.5 });
     playbackButton->setPosition({ "50%", "parent.size-50" });
@@ -177,6 +183,46 @@ int main()
     gui.add(playlistListBox);
 
     gui.add(volumeLabel);
+
+    progressSlider->setFocusable(false);
+
+    volumeSlider->setFocusable(true);
+    setFocusBehavior(volumeSlider);
+    setMouseHoverBehavior(volumeSlider);
+
+    playbackButton->setFocusable(true);
+    setFocusBehavior(playbackButton);
+    setMouseHoverBehavior(playbackButton);
+
+    addPlaylistButton->setFocusable(true);
+    setFocusBehavior(addPlaylistButton);
+    setMouseHoverBehavior(addPlaylistButton);
+
+    removePlaylistButton->setFocusable(true);
+    setFocusBehavior(removePlaylistButton);
+    setMouseHoverBehavior(removePlaylistButton);
+
+    addTrackButton->setFocusable(true);
+    setFocusBehavior(addTrackButton);
+    setMouseHoverBehavior(addTrackButton);
+
+    removeTrackButton->setFocusable(true);
+    setFocusBehavior(removeTrackButton);
+    setMouseHoverBehavior(removeTrackButton);
+
+    compositionListBox->setFocusable(true);
+    setFocusBehavior(compositionListBox);
+    setMouseHoverBehavior(compositionListBox);
+
+    playlistListBox->setFocusable(true);
+    setFocusBehavior(playlistListBox);
+    setMouseHoverBehavior(playlistListBox);
+
+    volumeLabel->setFocusable(false);
+
+
+
+
 
     // Refresher functions
     auto refreshPlaybackButton = [&]() {
@@ -459,4 +505,46 @@ bool isFileExtCorrect(std::string sfilepath)
             return true;
     }
     return false;
+}
+
+template<typename T>
+void setFocusBehavior(T& widget)
+{
+    widget->onFocus(
+        [widget]()
+        {
+            widget->getRenderer()->setBorders(2);
+            widget->getRenderer()->setBorderColor(tgui::Color::Red);
+            //widget->getRenderer()->setBorderColorHover(tgui::Color::Red);
+        }
+    );
+    widget->onUnfocus(
+        [widget]()
+        {
+            widget->getRenderer()->setBorders(1);
+            widget->getRenderer()->setBorderColor(tgui::Color::Black);
+            //widget->getRenderer()->setBorderColorHover(tgui::Color::Black);
+        }
+    );
+}
+
+template<typename T>
+void setMouseHoverBehavior(T& widget)
+{
+    widget->onMouseEnter(
+        [widget]()
+        {
+            widget->getRenderer()->setBorders(2);
+            widget->getRenderer()->setBorderColor(tgui::Color::Magenta);
+            //widget->getRenderer()->setBorderColorHover(tgui::Color::Magenta);
+        }
+    );
+    widget->onMouseLeave(
+        [widget]()
+        {
+            widget->getRenderer()->setBorders(1);
+            widget->getRenderer()->setBorderColor(tgui::Color::Black);
+            //widget->getRenderer()->setBorderColorHover(tgui::Color::Black);
+        }
+    );
 }
