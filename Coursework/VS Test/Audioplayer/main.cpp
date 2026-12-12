@@ -18,9 +18,15 @@
 
 namespace fs = std::filesystem;
 
+bool isFileExtCorrect(fs::path filepath);
+
 const fs::path compositionDir = "playlists";
 std::random_device rd;
 std::mt19937 RNG(rd());
+
+bool isMusicLoaded{ false };
+bool shouldAutoPlay{ false };
+bool shouldForceProgressSlider{ true };
 
 class Playlist {
 public:
@@ -37,17 +43,23 @@ public:
 
         std::string line;
         while (std::getline(file, line))
-            list.push_back(line);
+        {
+            if (isFileExtCorrect(line))
+                list.push_back(line);
+        }
+        auto last = std::unique(list.begin(), list.end());
+		list.erase(last, list.end());
     }
 
     void shuffle() {
         std::shuffle(list.begin(), list.end(), RNG);
     }
 
-    void loadMusic(sf::Music& music) {
+    void loadMusic(sf::Music& music, bool shouldMusicPlay = false) {
         if (0 > selection || selection >= list.size())
             return;
-        bool succcess = music.openFromFile(list[selection]);
+        bool success = music.openFromFile(list[selection]);
+        shouldAutoPlay = shouldMusicPlay;
         // TODO: determine behavior on failure to load
     }
 
@@ -65,7 +77,7 @@ public:
             shuffle();
             selection = 0;
         }
-        loadMusic(music);
+        loadMusic(music, true);
     }
 
     int removeSelection() {
@@ -89,26 +101,25 @@ private:
 using Composition = std::vector<Playlist>;
 Composition composition;
 
-bool isFileExtCorrect(fs::path filepath);
-bool isFileExtCorrect(std::string sfilepath);
-
 void loadPlaylists() {
     if (!fs::is_directory(compositionDir))
         fs::create_directories(compositionDir);
 
     for (const auto& entry : fs::directory_iterator(compositionDir))
-        if (entry.is_regular_file())
+    {
+        if (entry.is_regular_file() )
+        {
             composition.emplace_back(entry.path().filename().string());
-}
+        }
 
-bool isMusicLoaded{ false };
-bool shouldAutoPlay{ false };
-bool shouldForceProgressSlider{ true };
+    }
+}
 
 template<typename T>
 void setFocusBehavior(T& widget);
 template<typename T>
 void setMouseHoverBehavior(T& widget);
+
 
 int main()
 {
@@ -132,6 +143,11 @@ int main()
     tgui::Button::Ptr removeTrackButton = tgui::Button::create("remove track");
     tgui::ListBox::Ptr compositionListBox = tgui::ListBox::create();
     tgui::ListBox::Ptr playlistListBox = tgui::ListBox::create();
+	tgui::Button::Ptr shiftUpButton = tgui::Button::create("up");
+    tgui::Button::Ptr shiftDownButton = tgui::Button::create("down");
+	tgui::Button::Ptr musicBackwardButton = tgui::Button::create("-10");
+	tgui::Button::Ptr musicForwardButton = tgui::Button::create("+10");
+    tgui::Button::Ptr musicNextButton = tgui::Button::create(">");
 
     tgui::Label::Ptr volumeLabel = tgui::Label::create("0");
 
@@ -146,6 +162,18 @@ int main()
     playbackButton->setOrigin({ 0.5, 0.5 });
     playbackButton->setPosition({ "50%", "parent.size-50" });
     playbackButton->setSize(120, 50);
+
+	musicBackwardButton->setOrigin({ 0.5, 0.5 });
+	musicBackwardButton->setPosition({ "50%-60", "parent.size-50" });
+	musicBackwardButton->setSize(50, 50);
+
+	musicForwardButton->setOrigin({ 0.5, 0.5 });
+	musicForwardButton->setPosition({ "50%+60", "parent.size-50" });
+	musicForwardButton->setSize(50, 50);
+
+    musicNextButton->setOrigin({ 0.5, 0.5 });
+    musicNextButton->setPosition({ "50%+120", "parent.size-50" });
+    musicNextButton->setSize(50, 50);
 
     addPlaylistButton->setPosition({ "0%", "parent.size-200" });
     addPlaylistButton->setSize({ "25%", "50" });
@@ -165,6 +193,12 @@ int main()
     playlistListBox->setPosition({ "50%", "0%" });
     playlistListBox->setSize({ "50%", "parent.size-200" });
 
+	shiftUpButton->setPosition({ "75%", "parent.size-150" });
+	shiftUpButton->setSize({ "12.5%", "50" });
+
+	shiftDownButton->setPosition({ "75% + 12.5%", "parent.size-150" });
+	shiftDownButton->setSize({ "12.5%", "50" });
+
     volumeLabel->setOrigin(0.5, 0.5);
     volumeLabel->setPosition({ tgui::bindLeft(volumeSlider) + tgui::bindWidth(volumeSlider) / 2.0f, tgui::bindTop(volumeSlider) - 15 });
     volumeLabel->getRenderer()->setTextColor(sf::Color::White);
@@ -181,6 +215,11 @@ int main()
     gui.add(removeTrackButton);
     gui.add(compositionListBox);
     gui.add(playlistListBox);
+    gui.add(shiftUpButton);
+    gui.add(shiftDownButton);
+	gui.add(musicBackwardButton);
+	gui.add(musicForwardButton);
+    gui.add(musicNextButton);
 
     gui.add(volumeLabel);
 
@@ -218,6 +257,14 @@ int main()
     setFocusBehavior(playlistListBox);
     setMouseHoverBehavior(playlistListBox);
 
+	shiftUpButton->setFocusable(true);
+	setFocusBehavior(shiftUpButton);
+	setMouseHoverBehavior(shiftUpButton);
+
+	shiftDownButton->setFocusable(true);
+	setFocusBehavior(shiftDownButton);
+	setMouseHoverBehavior(shiftDownButton);
+
     volumeLabel->setFocusable(false);
 
 
@@ -234,6 +281,7 @@ int main()
         }
     };
     auto refreshPlaylistListBox = [&]() {
+        auto scrollValue = playlistListBox->getScrollbar()->getValue();
         int index = compositionListBox->getSelectedItemIndex();
         bool isAnyItemAdded{ false };
         playlistListBox->setEnabled(false);
@@ -245,13 +293,9 @@ int main()
         for (const std::string& entry : composition[index].list) {
             fs::path filepath{ entry };
             //std::cout << filepath.filename().string() << "\n";
-            if (isFileExtCorrect(filepath) && !playlistListBox->contains(filepath.filename().string()))                                             // Добавлена проверка ext
-            {
-                playlistListBox->addItem(filepath.filename().string());  
-                isAnyItemAdded = true;
-                std::cout << "Valid - " << filepath.filename() << "\n";
-            }
-
+            playlistListBox->addItem(filepath.filename().string());  
+            isAnyItemAdded = true;
+            std::cout << "Valid - " << filepath.filename().string() << "\n";
         }
         std::cout << composition[index].selection << "\n";
 
@@ -260,6 +304,7 @@ int main()
         isMusicLoaded = true;
         playlistListBox->setEnabled(true);
         refreshPlaybackButton();
+        playlistListBox->getScrollbar()->setValue(scrollValue);
     };
     auto refreshCompositionListBox = [&]() {
         compositionListBox->removeAllItems();
@@ -329,6 +374,25 @@ int main()
         };
     playbackButton->onClick(playbackButtonClick);
 
+    musicBackwardButton->onClick(
+        [&]() {
+            music.setPlayingOffset(music.getPlayingOffset() - sf::milliseconds(10000));
+        }
+    );
+	musicForwardButton->onClick(
+		[&]() {
+			music.setPlayingOffset(music.getPlayingOffset() + sf::milliseconds(10000));
+		}
+	);
+    musicNextButton->onClick(
+        [&]() {
+            int indexOfPlaylist = compositionListBox->getSelectedItemIndex();
+            if (indexOfPlaylist == -1)
+                return;
+            composition[indexOfPlaylist].selectNext(music);
+        }
+    );
+
     addPlaylistButton->onClick(
         [&]()
         {
@@ -377,19 +441,24 @@ int main()
                 pfd::opt::multiselect
             ).result();
 
+            Playlist& playlist = composition[indexOfPlaylist];
+
             if (!files.empty()) {
                 for (const auto& entry : files) {
+                    fs::path filepath = entry;
                     if (isFileExtCorrect(entry))
-                    {
+                    {   
                         std::cout << "User selected file: \"" << entry << "\"\n";
-                        composition[indexOfPlaylist].list.push_back(entry);
+						playlist.list.push_back(entry);
                     }
                     else
                     {
-                        std::cerr << "ERROR: File was declined (wrong file extension): \"" << entry << "\"\n";
+                        std::cerr << "ERROR: File was declined (wrong file extension or is a copy of exist file): \"" << entry << "\"\n";
                     }
                 }
-                composition[indexOfPlaylist].saveToFile();
+                auto last = std::unique(playlist.list.begin(), playlist.list.end());
+				playlist.list.erase(last, playlist.list.end());
+				playlist.saveToFile();
                 refreshPlaylistListBox();
             }
         }
@@ -412,6 +481,47 @@ int main()
             refreshPlaylistListBox();
         }
     );
+
+    auto shiftTrackUp = [&]() {
+        int index = playlistListBox->getSelectedItemIndex();
+        if (index == -1)
+            return;
+		int indexOfPlaylist = compositionListBox->getSelectedItemIndex();
+		if (indexOfPlaylist == -1)
+			return;
+        Playlist& playlist = composition[indexOfPlaylist];
+        //auto scrollValue = playlistListBox->getScrollbar()->getValue();
+        int newIndex = index > 0 ? index - 1 : index;
+        std::swap(playlist.list[index], playlist.list[newIndex]);
+        playlist.selection = newIndex;
+        playlistListBox->setEnabled(false);
+        playlistListBox->setSelectedItemByIndex(newIndex);
+		playlistListBox->setEnabled(true);
+        playlist.saveToFile();
+        refreshPlaylistListBox();
+        //playlistListBox->getScrollbar()->setValue(scrollValue);
+    };
+	auto shiftTrackDown = [&]() {
+		int index = playlistListBox->getSelectedItemIndex();
+		if (index == -1)
+			return;
+		int indexOfPlaylist = compositionListBox->getSelectedItemIndex();
+		if (indexOfPlaylist == -1)
+			return;
+		Playlist& playlist = composition[indexOfPlaylist];
+        //auto scrollValue = playlistListBox->getScrollbar()->getValue();
+		int newIndex = index < playlist.list.size()-1 ? index + 1 : index;
+		std::swap(playlist.list[index], playlist.list[newIndex]);
+		playlist.selection = newIndex;
+		playlistListBox->setEnabled(false);
+		playlistListBox->setSelectedItemByIndex(newIndex);
+		playlistListBox->setEnabled(true);
+		playlist.saveToFile();
+		refreshPlaylistListBox();
+        //playlistListBox->getScrollbar()->setValue(scrollValue);
+	};
+    shiftUpButton->onClick(shiftTrackUp);
+    shiftDownButton->onClick(shiftTrackDown);
 
     progressSlider->onPositionChange(
         [&]() {
@@ -478,22 +588,6 @@ int main()
 
 bool isFileExtCorrect(fs::path filepath)
 {
-    if (filepath.has_extension())
-    {
-        std::string ext = filepath.extension().string();
-        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-
-        if (filepath.extension().string() == ".wav"
-            || filepath.extension().string() == ".flac"
-            || filepath.extension().string() == ".mp3")
-            return true;
-    }
-    return false;
-}
-
-bool isFileExtCorrect(std::string sfilepath)
-{
-    fs::path filepath(sfilepath);
     if (filepath.has_extension())
     {
         std::string ext = filepath.extension().string();

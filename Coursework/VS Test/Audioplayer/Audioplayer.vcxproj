@@ -42,13 +42,13 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v145</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -111,12 +111,12 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Work\Libraries\TGUI-1.13\include;C:\Work\Libraries\SFML-3.1.0\include;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>C:\Work\Libraries\TGUI-1.13\lib;C:\Work\Libraries\SFML-3.1.0\lib;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>sfml-window-d.lib;sfml-audio-d.lib;sfml-system-d.lib;sfml-network-d.lib;sfml-graphics-d.lib;tgui-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
@@ -132,12 +132,12 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>C:\Work\Libraries\TGUI-1.13\include;C:\Work\Libraries\SFML-3.1.0\include;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>C:\Work\Libraries\TGUI-1.13\lib;C:\Work\Libraries\SFML-3.1.0\lib;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>sfml-window.lib;sfml-audio.lib;sfml-system.lib;sfml-network.lib;sfml-graphics.lib;tgui.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
