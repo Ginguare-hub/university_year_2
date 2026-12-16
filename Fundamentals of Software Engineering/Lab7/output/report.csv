@@ -1,0 +1,7 @@
+plate;kind;model;fuel;mileage
+A001AA;CAR;Lada Vesta;11.4;1420
+E003EE;BUS;ПАЗ-3205;60;8000
+K004KK;TRUCK;Volvo FH;60;5050
+M777MM;VAN;Ford Transit;5;3500
+O888OO;CAR;Kia Rio;20;1500
+Всего ТС: 5

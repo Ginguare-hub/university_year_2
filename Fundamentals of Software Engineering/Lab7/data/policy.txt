@@ -1,0 +1,4 @@
+# декораторы расхода топлива
+TRAILER
+WINTER
+AIRCON

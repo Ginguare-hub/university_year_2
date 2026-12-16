@@ -372,10 +372,11 @@ char *yytext;
 #line 1 "lab2.l"
 #define INITIAL 0
 #line 4 "lab2.l"
+    #include <stdio.h>
     #include <string.h>
     int literalCount = 0;
     char my_str[256];
-#line 379 "lex.yy.c"
+#line 380 "lex.yy.c"
 
 /* Macros after this point can all be overridden by user definitions in
  * section 1.
@@ -526,10 +527,10 @@ YY_DECL
 	register char *yy_cp, *yy_bp;
 	register int yy_act;
 
-#line 9 "lab2.l"
+#line 10 "lab2.l"
 
 
-#line 533 "lex.yy.c"
+#line 534 "lex.yy.c"
 
 	if ( yy_init )
 		{
@@ -614,55 +615,52 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 11 "lab2.l"
+#line 12 "lab2.l"
 ;
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 13 "lab2.l"
+#line 14 "lab2.l"
 ;
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 15 "lab2.l"
-{  
+#line 16 "lab2.l"
+{
+        int len = yyleng - 2;
         literalCount++; 
 
-        memcpy(my_str, yytext+1, yyleng-2);
+        memcpy(my_str, yytext+1, len);
 
         int plannedIdx = 0;
         _Bool isSkipped = 0;
-        for (int realIdx = 0; realIdx < yyleng-2; realIdx++)
+        for (int realIdx = 0; realIdx < len; realIdx++)
         {
             isSkipped = 0;
 
-            if (my_str[realIdx] == '\\')
+            if (my_str[realIdx] == '\\' && realIdx + 1 < len)
             {
                 if (my_str[realIdx+1] == 'n')
                 {
                    my_str[plannedIdx] = '\n';
                    isSkipped = 1; 
                 }
-
-                if (my_str[realIdx+1] == '\\')
+                else if (my_str[realIdx+1] == '\\')
                 {
                     my_str[plannedIdx] = '\\';
                     isSkipped = 1;
                 }
-
-                if (my_str[realIdx+1] == 't')
+                else if (my_str[realIdx+1] == 't')
                 {
                     my_str[plannedIdx] = '\t';
                     isSkipped = 1;
                 }
-
-                if (my_str[realIdx+1] == '\"')
+                else if (my_str[realIdx+1] == '\"')
                 {
                     my_str[plannedIdx] = '\"';
                     isSkipped = 1;
                 }
-
-                if (my_str[realIdx+1] == '\n')
+                else if (my_str[realIdx+1] == '\n')
                 {
                     realIdx++;
                     continue; 
@@ -686,15 +684,15 @@ YY_RULE_SETUP
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 74 "lab2.l"
+#line 72 "lab2.l"
 ; 
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 76 "lab2.l"
+#line 74 "lab2.l"
 ECHO;
 	YY_BREAK
-#line 698 "lex.yy.c"
+#line 696 "lex.yy.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1580,9 +1578,7 @@ int main()
 	return 0;
 	}
 #endif
-#line 76 "lab2.l"
-
-
+#line 74 "lab2.l"
 
 
 int main(void)

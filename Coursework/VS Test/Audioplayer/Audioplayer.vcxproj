@@ -108,7 +108,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>SFML_STATIC;TGUI_STATIC;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>C:\Work\Libraries\TGUI-1.13\include;C:\Work\Libraries\SFML-3.1.0\include;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -117,7 +117,30 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>C:\Work\Libraries\TGUI-1.13\lib;C:\Work\Libraries\SFML-3.1.0\lib;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>sfml-window-d.lib;sfml-audio-d.lib;sfml-system-d.lib;sfml-network-d.lib;sfml-graphics-d.lib;tgui-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>winmm.lib;
+sfml-system-s-d.lib;
+opengl32.lib;
+gdi32.lib;
+sfml-window-s-d.lib
+;harfbuzzd.lib;
+freetype.lib;
+sfml-graphics-s-d.lib;
+flac.lib;
+vorbisenc.lib
+;vorbisfile.lib;
+vorbis.lib
+;ogg.lib
+;sfml-audio-s-d.lib
+;libssh2.lib
+;mbedtls.lib
+;mbedx509.lib;
+mbedcrypto.lib;
+ws2_32.lib;
+crypt32.lib
+;dnsapi.lib
+;bcrypt.lib;
+sfml-network-s-d.lib;
+tgui-s-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -129,7 +152,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>SFML_STATIC;TGUI_STATIC;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>C:\Work\Libraries\TGUI-1.13\include;C:\Work\Libraries\SFML-3.1.0\include;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -138,7 +161,30 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>C:\Work\Libraries\TGUI-1.13\lib;C:\Work\Libraries\SFML-3.1.0\lib;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>sfml-window.lib;sfml-audio.lib;sfml-system.lib;sfml-network.lib;sfml-graphics.lib;tgui.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>winmm.lib;
+sfml-system-s.lib
+;opengl32.lib;
+gdi32.lib
+;sfml-window-s.lib
+;harfbuzz.lib;
+freetype.lib;
+sfml-graphics-s.lib;
+flac.lib
+;vorbisenc.lib
+;vorbisfile.lib
+;vorbis.lib
+;ogg.lib;
+sfml-audio-s.lib;
+libssh2.lib
+;mbedtls.lib
+;mbedx509.lib
+;mbedcrypto.lib;
+ws2_32.lib
+;crypt32.lib
+;dnsapi.lib;
+bcrypt.lib
+;sfml-network-s.lib;
+tgui-s.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
