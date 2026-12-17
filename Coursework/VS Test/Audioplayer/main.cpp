@@ -26,20 +26,22 @@ bool isMusicLoaded{ false };
 bool shouldAutoPlay{ false };
 bool shouldForceProgressSlider{ true };
 
-template<typename T>
-void setFocusBehavior(T& widget);
-template<typename T>
-void setMouseHoverBehavior(T& widget);
+//template<typename T>
+//void setFocusBehavior(T& widget);
+//template<typename T>
+//void setMouseHoverBehavior(T& widget);
+template<typename Ptr>
+void applyBorderStyle(const Ptr& widget);
+void applyCheckBoxStyle(const tgui::CheckBox::Ptr& cb);
 
 
 int main()
 {
     Composition composition;
 
-    //tgui::Theme blackTheme{ "TGUI/themes/Black.txt" };
-
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "Music player");
     window.setFramerateLimit(30);
+    window.setMinimumSize(sf::Vector2u{ 600, 300 });
     tgui::Gui gui{ window };
 
     tgui::Slider::Ptr progressSlider = tgui::Slider::create(0., 100.);
@@ -146,44 +148,51 @@ int main()
     progressSlider->setFocusable(false);
 
     volumeSlider->setFocusable(true);
-    setFocusBehavior(volumeSlider);
-    setMouseHoverBehavior(volumeSlider);
+    applyBorderStyle(volumeSlider);
 
     playbackButton->setFocusable(true);
-    setFocusBehavior(playbackButton);
-    setMouseHoverBehavior(playbackButton);
+    applyBorderStyle(playbackButton);
 
     addPlaylistButton->setFocusable(true);
-    setFocusBehavior(addPlaylistButton);
-    setMouseHoverBehavior(addPlaylistButton);
-
     removePlaylistButton->setFocusable(true);
-    setFocusBehavior(removePlaylistButton);
-    setMouseHoverBehavior(removePlaylistButton);
+    applyBorderStyle(addPlaylistButton);
+    applyBorderStyle(removePlaylistButton);
 
     addTrackButton->setFocusable(true);
-    setFocusBehavior(addTrackButton);
-    setMouseHoverBehavior(addTrackButton);
-
     removeTrackButton->setFocusable(true);
-    setFocusBehavior(removeTrackButton);
-    setMouseHoverBehavior(removeTrackButton);
+    applyBorderStyle(addTrackButton);
+    applyBorderStyle(removeTrackButton);
 
     compositionListBox->setFocusable(true);
-    setFocusBehavior(compositionListBox);
-    setMouseHoverBehavior(compositionListBox);
-
     playlistListBox->setFocusable(true);
-    setFocusBehavior(playlistListBox);
-    setMouseHoverBehavior(playlistListBox);
+    applyBorderStyle(playlistListBox);
+    applyBorderStyle(compositionListBox);
 
     shiftUpButton->setFocusable(true);
-    setFocusBehavior(shiftUpButton);
-    setMouseHoverBehavior(shiftUpButton);
-
     shiftDownButton->setFocusable(true);
-    setFocusBehavior(shiftDownButton);
-    setMouseHoverBehavior(shiftDownButton);
+    applyBorderStyle(shiftUpButton);
+    applyBorderStyle(shiftDownButton);
+
+    musicBackwardButton->setFocusable(true);
+    musicForwardButton->setFocusable(true);
+    applyBorderStyle(musicBackwardButton);
+    applyBorderStyle(musicForwardButton);
+
+    musicNextButton->setFocusable(true);
+    applyBorderStyle(musicNextButton);
+
+    replayCheck->setFocusable(true);
+    autoPlayCheck->setFocusable(true);
+    shuffleCheck->setFocusable(true);
+    applyCheckBoxStyle(replayCheck);
+    applyCheckBoxStyle(autoPlayCheck);
+    applyCheckBoxStyle(shuffleCheck);
+
+    //gui.add(musicBackwardButton);
+    //gui.add(musicForwardButton);
+    //gui.add(musicNextButton);
+    //gui.add(volumeLabel);
+    //gui.add(checkBoxes);
 
     volumeLabel->setFocusable(false);
 
@@ -198,7 +207,7 @@ int main()
             "pause" :
             "play"
         );
-        };
+    };
     auto refreshPlaylistListBox = [&]() {
         auto scrollValue = playlistListBox->getScrollbar()->getValue();
         playlistListBox->setEnabled(false);
@@ -222,7 +231,7 @@ int main()
         compositionListBox->setSelectedItemByIndex(composition.selection);
         compositionListBox->setEnabled(true);
         refreshPlaylistListBox();
-        };
+    };
     auto refreshProgressSlider = [&]() {
         if (!shouldForceProgressSlider)
             return;
@@ -233,7 +242,7 @@ int main()
                 music.getDuration().asSeconds() * 100.f) :
             0
         );
-        };
+    };
 
     refreshCompositionListBox();
     refreshProgressSlider();
@@ -474,44 +483,98 @@ int main()
 
 
 
-template<typename T>
-void setFocusBehavior(T& widget)
+//template<typename T>
+//void setFocusBehavior(T& widget)
+//{
+//    widget->onFocus(
+//        [widget]()
+//        {
+//            widget->getRenderer()->setBorders(2);
+//            widget->getRenderer()->setBorderColor(tgui::Color::Red);
+//            //widget->getRenderer()->setBorderColorHover(tgui::Color::Red);
+//        }
+//    );
+//    widget->onUnfocus(
+//        [widget]()
+//        {
+//            widget->getRenderer()->setBorders(1);
+//            widget->getRenderer()->setBorderColor(tgui::Color::Black);
+//            //widget->getRenderer()->setBorderColorHover(tgui::Color::Black);
+//        }
+//    );
+//}
+//
+//template<typename T>
+//void setMouseHoverBehavior(T& widget)
+//{
+//    widget->onMouseEnter(
+//        [widget]()
+//        {
+//            widget->getRenderer()->setBorders(2);
+//            widget->getRenderer()->setBorderColor(tgui::Color::Magenta);
+//            //widget->getRenderer()->setBorderColorHover(tgui::Color::Magenta);
+//        }
+//    );
+//    widget->onMouseLeave(
+//        [widget]()
+//        {
+//            widget->getRenderer()->setBorders(1);
+//            widget->getRenderer()->setBorderColor(tgui::Color::Black);
+//            //widget->getRenderer()->setBorderColorHover(tgui::Color::Black);
+//        }
+//    );
+//}
+
+template<typename Ptr>
+void applyBorderStyle(const Ptr& widget)
 {
-    widget->onFocus(
-        [widget]()
-        {
-            widget->getRenderer()->setBorders(2);
-            widget->getRenderer()->setBorderColor(tgui::Color::Red);
-            //widget->getRenderer()->setBorderColorHover(tgui::Color::Red);
-        }
-    );
-    widget->onUnfocus(
-        [widget]()
-        {
-            widget->getRenderer()->setBorders(1);
-            widget->getRenderer()->setBorderColor(tgui::Color::Black);
-            //widget->getRenderer()->setBorderColorHover(tgui::Color::Black);
-        }
-    );
+    auto r = widget->getRenderer();
+
+    r->setBorders(1);
+    r->setBorderColor(tgui::Color::Black);
+
+    if constexpr (requires { r->setBorderColorHover(tgui::Color::Cyan); })
+        r->setBorderColorHover(tgui::Color::Cyan);
+
+    if constexpr (requires { r->setBorderColorFocused(tgui::Color::Green); })
+        r->setBorderColorFocused(tgui::Color::Green);
+
+    if constexpr (requires { r->setBorderColorDown(tgui::Color::Green); })
+        r->setBorderColorDown(tgui::Color::Green);                  // будет вызвано только там, где поддерживается
 }
 
-template<typename T>
-void setMouseHoverBehavior(T& widget)
+void applyCheckBoxStyle(const tgui::CheckBox::Ptr& cb)
 {
-    widget->onMouseEnter(
-        [widget]()
+    const tgui::Color altCyan(0, 206, 209);
+
+    auto r = cb->getRenderer();
+
+    r->setBorders(1);
+    r->setBorderColor(tgui::Color(90, 90, 90));   // обычное состояние
+    r->setBorderColorHover(tgui::Color::Cyan);    // наведение
+    r->setBorderColorFocused(altCyan); // фокус
+
+    r->setCheckColor(tgui::Color::Cyan);
+    r->setCheckColorHover(altCyan);
+
+    auto updateTextColor = [cb]()
         {
-            widget->getRenderer()->setBorders(2);
-            widget->getRenderer()->setBorderColor(tgui::Color::Magenta);
-            //widget->getRenderer()->setBorderColorHover(tgui::Color::Magenta);
-        }
-    );
-    widget->onMouseLeave(
-        [widget]()
+            const bool checked = cb->isChecked();
+            auto renderer = cb->getRenderer();
+
+            renderer->setTextColor(
+                checked ? tgui::Color::Cyan      // выбран
+                : tgui::Color(220, 220, 220));   // не выбран
+
+            renderer->setTextColorHover(
+                checked ? tgui::Color(0, 206, 209)   // выбран + наведение
+                : tgui::Color::White);               // не выбран + наведение
+        };
+
+    updateTextColor();
+
+    cb->onChange([updateTextColor](bool)
         {
-            widget->getRenderer()->setBorders(1);
-            widget->getRenderer()->setBorderColor(tgui::Color::Black);
-            //widget->getRenderer()->setBorderColorHover(tgui::Color::Black);
-        }
-    );
+            updateTextColor();
+        });
 }
