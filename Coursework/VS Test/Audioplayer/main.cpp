@@ -1,8 +1,6 @@
-#include <SFML/Graphics.hpp>
 #include <SFML/Audio.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/System.hpp>
-#include <SFML/Network.hpp>
 
 #include "portable-file-dialogs.h"
 
@@ -20,20 +18,16 @@ import Composition;
 
 namespace fs = std::filesystem;
 
-const fs::path dir = "playlists";
+//const fs::path dir = "playlists";
+const fs::path logo = "assets/logo.png";
 
-bool isMusicLoaded{ false };
-bool shouldAutoPlay{ false };
+//bool isMusicLoaded{ false };
+//bool shouldAutoPlay{ false };
 bool shouldForceProgressSlider{ true };
 
-//template<typename T>
-//void setFocusBehavior(T& widget);
-//template<typename T>
-//void setMouseHoverBehavior(T& widget);
 template<typename Ptr>
 void applyBorderStyle(const Ptr& widget);
 void applyCheckBoxStyle(const tgui::CheckBox::Ptr& cb);
-
 
 int main()
 {
@@ -42,31 +36,37 @@ int main()
     sf::RenderWindow window(sf::VideoMode({ 800, 600 }), "Music player");
     window.setFramerateLimit(30);
     window.setMinimumSize(sf::Vector2u{ 600, 300 });
+    sf::Image icon;
+    if (icon.loadFromFile(logo))
+    {
+        window.setIcon(icon.getSize(), icon.getPixelsPtr());
+    }
+
     tgui::Gui gui{ window };
 
-    tgui::Slider::Ptr progressSlider = tgui::Slider::create(0., 100.);
-    tgui::Slider::Ptr volumeSlider = tgui::Slider::create(0., 100.);
-    tgui::Button::Ptr playbackButton = tgui::Button::create("play");
-    tgui::Button::Ptr addPlaylistButton = tgui::Button::create("add playlist");
+    tgui::Slider::Ptr progressSlider       = tgui::Slider::create(0., 100.);
+    tgui::Slider::Ptr volumeSlider         = tgui::Slider::create(0., 100.);
+    tgui::Button::Ptr playbackButton       = tgui::Button::create("play");
+    tgui::Button::Ptr addPlaylistButton    = tgui::Button::create("add playlist");
     tgui::Button::Ptr removePlaylistButton = tgui::Button::create("remove playlist");
-    tgui::Button::Ptr addTrackButton = tgui::Button::create("add track(s)");
-    tgui::Button::Ptr removeTrackButton = tgui::Button::create("remove track");
-    tgui::ListBox::Ptr compositionListBox = tgui::ListBox::create();
-    tgui::ListBox::Ptr playlistListBox = tgui::ListBox::create();
-    tgui::Button::Ptr shiftUpButton = tgui::Button::create("up");
-    tgui::Button::Ptr shiftDownButton = tgui::Button::create("down");
-    tgui::Button::Ptr musicBackwardButton = tgui::Button::create("-10");
-    tgui::Button::Ptr musicForwardButton = tgui::Button::create("+10");
-    tgui::Button::Ptr musicNextButton = tgui::Button::create(">");
-    tgui::Label::Ptr volumeLabel = tgui::Label::create("0");
-    tgui::Group::Ptr checkBoxes = tgui::Group::create();
-    tgui::CheckBox::Ptr replayCheck = tgui::CheckBox::create("replay");
-    tgui::CheckBox::Ptr autoPlayCheck = tgui::CheckBox::create("autoplay");
-    tgui::CheckBox::Ptr shuffleCheck = tgui::CheckBox::create("shuffle");
+    tgui::Button::Ptr addTrackButton       = tgui::Button::create("add track(s)");
+    tgui::Button::Ptr removeTrackButton    = tgui::Button::create("remove track");
+    tgui::ListBox::Ptr compositionListBox  = tgui::ListBox::create();
+    tgui::ListBox::Ptr playlistListBox     = tgui::ListBox::create();
+    tgui::Button::Ptr shiftUpButton        = tgui::Button::create("up");
+    tgui::Button::Ptr shiftDownButton      = tgui::Button::create("down");
+    tgui::Button::Ptr musicBackwardButton  = tgui::Button::create("-10");
+    tgui::Button::Ptr musicForwardButton   = tgui::Button::create("+10");
+    tgui::Button::Ptr musicNextButton      = tgui::Button::create(">");
+    tgui::Label::Ptr volumeLabel           = tgui::Label::create("0");
+    tgui::Group::Ptr checkBoxes            = tgui::Group::create();
+    tgui::CheckBox::Ptr replayCheck        = tgui::CheckBox::create("replay");
+    tgui::CheckBox::Ptr autoPlayCheck      = tgui::CheckBox::create("autoplay");
+    tgui::CheckBox::Ptr shuffleCheck       = tgui::CheckBox::create("shuffle");
 
     // <TEST>
-    tgui::Label::Ptr trackLabel = tgui::Label::create("No track selected");
-    tgui::Label::Ptr timeLabel = tgui::Label::create("00:00 / 00:00");
+    tgui::Label::Ptr trackLabel  = tgui::Label::create("No track selected");
+    tgui::Label::Ptr timeLabel   = tgui::Label::create("00:00 / 00:00");
     tgui::Label::Ptr statusLabel = tgui::Label::create("Stopped");
 
     trackLabel->getRenderer()->setTextColor(sf::Color::White);
@@ -81,9 +81,7 @@ int main()
         const int s = std::max(0, static_cast<int>(secondsTotal));
         const int m = s / 60;
         const int sec = s % 60;
-        char buf[16];
-        std::snprintf(buf, sizeof(buf), "%02d:%02d", m, sec);
-        return buf;
+        return std::format("{:02}:{:02}", m, sec);
         };
 
     auto refreshTrackInfo = [&]() {
@@ -109,15 +107,16 @@ int main()
         std::string title = "Audioplayer";
         if (composition.hasValidTrack())
             title += " - " + composition.currentTrack().filename().string();
-        window.setTitle(title);
+            window.setTitle(title);
         };
     // </TEST>
 
     // Set UI layout
-    progressSlider->setPosition({ "0", "parent.size-100" });
-    progressSlider->setSize({ "100%", "10" });
+    progressSlider->setPosition({ "1%", "parent.size-100" });
+    progressSlider->setSize({ "98%", "10" });
 
-    volumeSlider->setPosition({ "80%", "parent.size-50" });
+    volumeSlider->setOrigin(1, 0.5);
+    volumeSlider->setPosition({ "parent.size-10", "parent.size-40" });
     volumeSlider->setSize({ "15%", "9" });
     volumeSlider->setValue(composition.music.getVolume());
 
@@ -167,7 +166,7 @@ int main()
     volumeLabel->setText(std::to_string((int)composition.music.getVolume()) + "%");
     volumeLabel->setTextSize(16);
 
-    checkBoxes->setPosition({ "0%", "parent.size-50" });
+    checkBoxes->setPosition({ "1%", "parent.size-50" });
     checkBoxes->setSize(100, 50);
 
     replayCheck->setPosition(0, 0);
@@ -176,7 +175,7 @@ int main()
 
     trackLabel->setOrigin(0, 0.5);
     trackLabel->setPosition("1%", "parent.size-120");
-    trackLabel->setTextSize(22);
+    trackLabel->setTextSize(20);
     timeLabel->setOrigin(1, 0.5);
     timeLabel->setPosition("parent.size-10", "parent.size-120");
     timeLabel->setTextSize(16);
@@ -272,7 +271,7 @@ int main()
         playlistListBox->getScrollbar()->setValue(scrollValue);
         playlistListBox->setEnabled(true);
         refreshPlaybackButton();
-        };
+    };
     auto refreshCompositionListBox = [&]() {
         compositionListBox->setEnabled(false);
         compositionListBox->removeAllItems();
@@ -288,15 +287,11 @@ int main()
         sf::Music& music = composition.music;
         progressSlider->setValue(
             music.getDuration().asSeconds() > 0 ?
-            (music.getPlayingOffset().asSeconds() /
-                music.getDuration().asSeconds() * 100.f) :
-            0
-        );
+                (music.getPlayingOffset().asSeconds() / music.getDuration().asSeconds() * 100.f) : 0);
     };
 
     refreshCompositionListBox();
     refreshProgressSlider();
-
 
     // Event handlers
     compositionListBox->onItemSelect(
@@ -391,8 +386,6 @@ int main()
                         std::cerr << "ERROR: File was declined (wrong file extension or is a copy of exist file): \"" << entry << "\"\n";
                     }
                 }
-                //auto last = std::unique(playlist.tracks.begin(), playlist.tracks.end());
-                //playlist.tracks.erase(last, playlist.tracks.end());
                 playlist.saveToFile();
                 refreshPlaylistListBox();
             }
@@ -424,17 +417,17 @@ int main()
     shiftUpButton->onClick(shiftTrackUp);
     shiftDownButton->onClick(shiftTrackDown);
 
-    progressSlider->onPositionChange(
-        [&]() {
-            auto& music = composition.music;
-            if (isMusicLoaded)
-                music.setPlayingOffset(
-                    music.getDuration() *
-                    progressSlider->getValue() /
-                    100.f);
-            refreshProgressSlider();
-        }
-    );
+    //progressSlider->onPositionChange(
+    //    [&]() {
+    //        auto& music = composition.music;
+    //        if (isMusicLoaded)
+    //            music.setPlayingOffset(
+    //                music.getDuration() *
+    //                progressSlider->getValue() /
+    //                100.f);
+    //        refreshProgressSlider();
+    //    }
+    //);
     volumeSlider->onValueChange(
         [&](float volume) {
             composition.music.setVolume(volume);
@@ -445,16 +438,16 @@ int main()
     // For some reason, tgui::CheckBox::isChecked() is reversed
     replayCheck->onChange([&](bool checked) {
             composition.music.setLooping(checked);
-        });
-
+        }
+    );
     autoPlayCheck->onChange([&](bool checked) {
             composition.shouldAutoPlay = checked;
-        });
-
+        }
+    );
     shuffleCheck->onChange([&](bool checked) {
             composition.shouldShuffle = checked;
-        });
-
+        }
+    );
 
     // Main cycle
     while (window.isOpen()) {
@@ -470,7 +463,7 @@ int main()
             if (event->is<sf::Event::KeyPressed>()) {
                 // Writes scancode of the key independent from keyboard layout
                 const auto* key = event->getIf<sf::Event::KeyPressed>();
-                if (key && true) {
+                if (key) {
                     std::cout
                         << "Key pressed: "
                         << sf::Keyboard::getDescription(key->scancode).toAnsiString()
@@ -517,7 +510,7 @@ int main()
         refreshProgressSlider();
         refreshTrackInfo();
 
-        window.clear();
+        window.clear(sf::Color(24, 26, 32));
         gui.draw();
         window.display();
     }
@@ -576,5 +569,6 @@ void applyCheckBoxStyle(const tgui::CheckBox::Ptr& cb)
     cb->onChange([updateTextColor](bool)
         {
             updateTextColor();
-        });
+        }
+    );
 }
