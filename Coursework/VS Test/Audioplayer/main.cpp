@@ -64,12 +64,61 @@ int main()
     tgui::CheckBox::Ptr autoPlayCheck = tgui::CheckBox::create("autoplay");
     tgui::CheckBox::Ptr shuffleCheck = tgui::CheckBox::create("shuffle");
 
+    // <TEST>
+    tgui::Label::Ptr trackLabel = tgui::Label::create("No track selected");
+    tgui::Label::Ptr timeLabel = tgui::Label::create("00:00 / 00:00");
+    tgui::Label::Ptr statusLabel = tgui::Label::create("Stopped");
+
+    trackLabel->getRenderer()->setTextColor(sf::Color::White);
+    timeLabel->getRenderer()->setTextColor(sf::Color::White);
+    statusLabel->getRenderer()->setTextColor(sf::Color::White);
+
+    gui.add(trackLabel);
+    gui.add(timeLabel);
+    gui.add(statusLabel);
+
+    auto formatTime = [](float secondsTotal) -> std::string {
+        const int s = std::max(0, static_cast<int>(secondsTotal));
+        const int m = s / 60;
+        const int sec = s % 60;
+        char buf[16];
+        std::snprintf(buf, sizeof(buf), "%02d:%02d", m, sec);
+        return buf;
+        };
+
+    auto refreshTrackInfo = [&]() {
+        if (composition.hasValidTrack())
+        {
+            trackLabel->setText(composition.currentTrack().filename().string());
+            const float cur = composition.music.getPlayingOffset().asSeconds();
+            const float dur = composition.music.getDuration().asSeconds();
+            timeLabel->setText(formatTime(cur) + " / " + formatTime(dur));
+        }
+        else
+        {
+            trackLabel->setText("No track selected");
+            timeLabel->setText("00:00 / 00:00");
+        }
+
+        switch (composition.music.getStatus()) {
+            case sf::SoundSource::Status::Playing: statusLabel->setText("Playing"); break;
+            case sf::SoundSource::Status::Paused:  statusLabel->setText("Paused");  break;
+            default:                               statusLabel->setText("Stopped"); break;
+        }
+
+        std::string title = "Audioplayer";
+        if (composition.hasValidTrack())
+            title += " - " + composition.currentTrack().filename().string();
+        window.setTitle(title);
+        };
+    // </TEST>
+
     // Set UI layout
     progressSlider->setPosition({ "0", "parent.size-100" });
     progressSlider->setSize({ "100%", "10" });
 
     volumeSlider->setPosition({ "80%", "parent.size-50" });
-    volumeSlider->setSize({ "15%", "8" });
+    volumeSlider->setSize({ "15%", "9" });
     volumeSlider->setValue(composition.music.getVolume());
 
     playbackButton->setOrigin({ 0.5, 0.5 });
@@ -113,9 +162,10 @@ int main()
     shiftDownButton->setSize({ "10%", "25" });
 
     volumeLabel->setOrigin(0.5, 0.5);
-    volumeLabel->setPosition({ tgui::bindLeft(volumeSlider) + tgui::bindWidth(volumeSlider) / 2.0f, tgui::bindTop(volumeSlider) - 15 });
+    volumeLabel->setPosition({ tgui::bindLeft(volumeSlider) + tgui::bindWidth(volumeSlider) / 2.0f, tgui::bindTop(volumeSlider) - 17 });
     volumeLabel->getRenderer()->setTextColor(sf::Color::White);
     volumeLabel->setText(std::to_string((int)composition.music.getVolume()) + "%");
+    volumeLabel->setTextSize(16);
 
     checkBoxes->setPosition({ "0%", "parent.size-50" });
     checkBoxes->setSize(100, 50);
@@ -123,6 +173,16 @@ int main()
     replayCheck->setPosition(0, 0);
     autoPlayCheck->setPosition(0, 15);
     shuffleCheck->setPosition(0, 30);
+
+    trackLabel->setOrigin(0, 0.5);
+    trackLabel->setPosition("1%", "parent.size-120");
+    trackLabel->setTextSize(22);
+    timeLabel->setOrigin(1, 0.5);
+    timeLabel->setPosition("parent.size-10", "parent.size-120");
+    timeLabel->setTextSize(16);
+    statusLabel->setOrigin(0, 0.5);
+    statusLabel->setPosition("1%", "parent.size-70");
+    statusLabel->setTextSize(16);
 
     // Add to gui
     gui.add(progressSlider);
@@ -188,17 +248,7 @@ int main()
     applyCheckBoxStyle(autoPlayCheck);
     applyCheckBoxStyle(shuffleCheck);
 
-    //gui.add(musicBackwardButton);
-    //gui.add(musicForwardButton);
-    //gui.add(musicNextButton);
-    //gui.add(volumeLabel);
-    //gui.add(checkBoxes);
-
     volumeLabel->setFocusable(false);
-
-
-
-
 
     // Refresher functions
     auto refreshPlaybackButton = [&]() {
@@ -356,20 +406,20 @@ int main()
     );
 
     auto shiftTrackUp = [&]() {
-        if (!composition.swapTrackUp())
-            return;
-        playlistListBox->setEnabled(false);
-        playlistListBox->setSelectedItemByIndex(composition.currentPlaylist().selection);
-        playlistListBox->setEnabled(true);
-        refreshPlaylistListBox();
+            if (!composition.swapTrackUp())
+                return;
+            playlistListBox->setEnabled(false);
+            playlistListBox->setSelectedItemByIndex(composition.currentPlaylist().selection);
+            playlistListBox->setEnabled(true);
+            refreshPlaylistListBox();
         };
     auto shiftTrackDown = [&]() {
-        if (!composition.swapTrackDown())
-            return;
-        playlistListBox->setEnabled(false);
-        playlistListBox->setSelectedItemByIndex(composition.currentPlaylist().selection);
-        playlistListBox->setEnabled(true);
-        refreshPlaylistListBox();
+            if (!composition.swapTrackDown())
+                return;
+            playlistListBox->setEnabled(false);
+            playlistListBox->setSelectedItemByIndex(composition.currentPlaylist().selection);
+            playlistListBox->setEnabled(true);
+            refreshPlaylistListBox();
         };
     shiftUpButton->onClick(shiftTrackUp);
     shiftDownButton->onClick(shiftTrackDown);
@@ -393,21 +443,17 @@ int main()
     );
 
     // For some reason, tgui::CheckBox::isChecked() is reversed
-    replayCheck->onClick(
-        [&]() {
-            composition.music.setLooping(!replayCheck->isChecked());
-        }
-    );
-    autoPlayCheck->onClick(
-        [&]() {
-            composition.shouldAutoPlay = !autoPlayCheck->isChecked();
-        }
-    );
-    shuffleCheck->onClick(
-        [&]() {
-            composition.shouldShuffle = !shuffleCheck->isChecked();
-        }
-    );
+    replayCheck->onChange([&](bool checked) {
+            composition.music.setLooping(checked);
+        });
+
+    autoPlayCheck->onChange([&](bool checked) {
+            composition.shouldAutoPlay = checked;
+        });
+
+    shuffleCheck->onChange([&](bool checked) {
+            composition.shouldShuffle = checked;
+        });
 
 
     // Main cycle
@@ -469,6 +515,7 @@ int main()
             refreshPlaybackButton();
         }
         refreshProgressSlider();
+        refreshTrackInfo();
 
         window.clear();
         gui.draw();
@@ -477,53 +524,6 @@ int main()
 
     return 0;
 }
-
-
-
-
-
-
-//template<typename T>
-//void setFocusBehavior(T& widget)
-//{
-//    widget->onFocus(
-//        [widget]()
-//        {
-//            widget->getRenderer()->setBorders(2);
-//            widget->getRenderer()->setBorderColor(tgui::Color::Red);
-//            //widget->getRenderer()->setBorderColorHover(tgui::Color::Red);
-//        }
-//    );
-//    widget->onUnfocus(
-//        [widget]()
-//        {
-//            widget->getRenderer()->setBorders(1);
-//            widget->getRenderer()->setBorderColor(tgui::Color::Black);
-//            //widget->getRenderer()->setBorderColorHover(tgui::Color::Black);
-//        }
-//    );
-//}
-//
-//template<typename T>
-//void setMouseHoverBehavior(T& widget)
-//{
-//    widget->onMouseEnter(
-//        [widget]()
-//        {
-//            widget->getRenderer()->setBorders(2);
-//            widget->getRenderer()->setBorderColor(tgui::Color::Magenta);
-//            //widget->getRenderer()->setBorderColorHover(tgui::Color::Magenta);
-//        }
-//    );
-//    widget->onMouseLeave(
-//        [widget]()
-//        {
-//            widget->getRenderer()->setBorders(1);
-//            widget->getRenderer()->setBorderColor(tgui::Color::Black);
-//            //widget->getRenderer()->setBorderColorHover(tgui::Color::Black);
-//        }
-//    );
-//}
 
 template<typename Ptr>
 void applyBorderStyle(const Ptr& widget)

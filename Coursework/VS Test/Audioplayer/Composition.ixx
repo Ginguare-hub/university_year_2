@@ -299,9 +299,9 @@ bool isFileExtCorrect(fs::path filepath) {
             [](unsigned char c) {
                 return static_cast<char>(std::tolower(c));});
 
-        if(filepath.extension().string() == ".wav"
-            || filepath.extension().string() == ".flac"
-            || filepath.extension().string() == ".mp3")
+        if(ext == ".wav"
+            || ext == ".flac"
+            || ext == ".mp3")
             return true;
     }
     return false;
