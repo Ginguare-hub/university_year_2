@@ -22,7 +22,6 @@ namespace fs = std::filesystem;
 const fs::path logo = "assets/logo.png";
 
 //bool isMusicLoaded{ false };
-//bool shouldAutoPlay{ false };
 bool shouldForceProgressSlider{ true };
 
 template<typename Ptr>
@@ -84,29 +83,31 @@ int main()
         return std::format("{:02}:{:02}", m, sec);
         };
 
-    auto refreshTrackInfo = [&]() {
-        if (composition.hasValidTrack())
+    auto refreshTrackInfo = [&]() 
         {
-            trackLabel->setText(composition.currentTrack().filename().string());
-            const float cur = composition.music.getPlayingOffset().asSeconds();
-            const float dur = composition.music.getDuration().asSeconds();
-            timeLabel->setText(formatTime(cur) + " / " + formatTime(dur));
-        }
-        else
-        {
-            trackLabel->setText("No track selected");
-            timeLabel->setText("00:00 / 00:00");
-        }
+            if (composition.hasValidTrack())
+            {
+                trackLabel->setText(composition.currentTrack().filename().string());
+                const float cur = composition.music.getPlayingOffset().asSeconds();
+                const float dur = composition.music.getDuration().asSeconds();
+                timeLabel->setText(formatTime(cur) + " / " + formatTime(dur));
+            }
+            else
+            {
+                trackLabel->setText("No track selected");
+                timeLabel->setText("00:00 / 00:00");
+            }
 
-        switch (composition.music.getStatus()) {
-            case sf::SoundSource::Status::Playing: statusLabel->setText("Playing"); break;
-            case sf::SoundSource::Status::Paused:  statusLabel->setText("Paused");  break;
-            default:                               statusLabel->setText("Stopped"); break;
-        }
+            switch (composition.music.getStatus()) 
+            {
+                case sf::SoundSource::Status::Playing: statusLabel->setText("Playing"); break;
+                case sf::SoundSource::Status::Paused:  statusLabel->setText("Paused");  break;
+                default:                               statusLabel->setText("Stopped"); break;
+            }
 
-        std::string title = "Audioplayer";
-        if (composition.hasValidTrack())
-            title += " - " + composition.currentTrack().filename().string();
+            std::string title = "Audioplayer";
+            if (composition.hasValidTrack())
+                title += " - " + composition.currentTrack().filename().string();
             window.setTitle(title);
         };
     // </TEST>
@@ -250,52 +251,57 @@ int main()
     volumeLabel->setFocusable(false);
 
     // Refresher functions
-    auto refreshPlaybackButton = [&]() {
-        playbackButton->setText(
-            composition.music.getStatus() == sf::SoundSource::Status::Playing ?
-            "pause" :
-            "play"
+    auto refreshPlaybackButton = [&]() 
+        {
+            playbackButton->setText(
+                composition.music.getStatus() == sf::SoundSource::Status::Playing ?
+                "pause" :
+                "play"
         );
     };
-    auto refreshPlaylistListBox = [&]() {
-        auto scrollValue = playlistListBox->getScrollbar()->getValue();
-        playlistListBox->setEnabled(false);
-        playlistListBox->removeAllItems();
-        if (!composition.hasValidPlaylist()) {
+    auto refreshPlaylistListBox = [&]() 
+        {
+            auto scrollValue = playlistListBox->getScrollbar()->getValue();
+            playlistListBox->setEnabled(false);
+            playlistListBox->removeAllItems();
+            if (!composition.hasValidPlaylist()) {
+                playlistListBox->setEnabled(true);
+                return;
+            }
+            for (const fs::path& entry : composition.currentPlaylist().tracks)
+                playlistListBox->addItem(entry.filename().string());
+            playlistListBox->setSelectedItemByIndex(composition.currentPlaylist().selection);
+            playlistListBox->getScrollbar()->setValue(scrollValue);
             playlistListBox->setEnabled(true);
-            return;
-        }
-        for (const fs::path& entry : composition.currentPlaylist().tracks)
-            playlistListBox->addItem(entry.filename().string());
-        playlistListBox->setSelectedItemByIndex(composition.currentPlaylist().selection);
-        playlistListBox->getScrollbar()->setValue(scrollValue);
-        playlistListBox->setEnabled(true);
-        refreshPlaybackButton();
-    };
-    auto refreshCompositionListBox = [&]() {
-        compositionListBox->setEnabled(false);
-        compositionListBox->removeAllItems();
-        for (const Playlist& playlist : composition.playlists)
-            compositionListBox->addItem(playlist.filename);
-        compositionListBox->setSelectedItemByIndex(composition.selection);
-        compositionListBox->setEnabled(true);
-        refreshPlaylistListBox();
-    };
-    auto refreshProgressSlider = [&]() {
-        if (!shouldForceProgressSlider)
-            return;
-        sf::Music& music = composition.music;
-        progressSlider->setValue(
-            music.getDuration().asSeconds() > 0 ?
-                (music.getPlayingOffset().asSeconds() / music.getDuration().asSeconds() * 100.f) : 0);
-    };
+            refreshPlaybackButton();
+        };
+    auto refreshCompositionListBox = [&]() 
+        {
+            compositionListBox->setEnabled(false);
+            compositionListBox->removeAllItems();
+            for (const Playlist& playlist : composition.playlists)
+                compositionListBox->addItem(playlist.filename);
+            compositionListBox->setSelectedItemByIndex(composition.selection);
+            compositionListBox->setEnabled(true);
+            refreshPlaylistListBox();
+        };
+    auto refreshProgressSlider = [&]() 
+        {
+            if (!shouldForceProgressSlider)
+                return;
+            sf::Music& music = composition.music;
+            progressSlider->setValue(
+                music.getDuration().asSeconds() > 0 ?
+                    (music.getPlayingOffset().asSeconds() / music.getDuration().asSeconds() * 100.f) : 0);
+        };
 
     refreshCompositionListBox();
     refreshProgressSlider();
 
     // Event handlers
     compositionListBox->onItemSelect(
-        [&](int index) {
+        [&](int index) 
+        {
             if (!compositionListBox->isEnabled())
                 return;
             composition.selectPlaylist(index);
@@ -303,7 +309,8 @@ int main()
         }
     );
     playlistListBox->onItemSelect(
-        [&](int index) {
+        [&](int index) 
+        {
             if (!playlistListBox->isEnabled())
                 return;
             composition.selectTrack(index);
@@ -311,56 +318,74 @@ int main()
         }
     );
 
-    auto playbackButtonClick = [&]() {
-        if (composition.isMusicPlaying)
-            composition.pauseMusic();
-        else
-            composition.playMusic();
-        refreshPlaybackButton();
+    auto playbackButtonClick = [&]() 
+        {
+            if (composition.isMusicPlaying)
+                composition.pauseMusic();
+            else
+                composition.playMusic();
+            refreshPlaybackButton();
         };
     playbackButton->onClick(playbackButtonClick);
 
     musicBackwardButton->onClick(
-        [&]() {
+        [&]() 
+        {
             composition.music.setPlayingOffset(std::max(
-                composition.music.getPlayingOffset() - sf::milliseconds(10000),
-                sf::milliseconds(0)));
+                composition.music.getPlayingOffset() - sf::milliseconds(10000), sf::milliseconds(0)));
         }
     );
     musicForwardButton->onClick(
-        [&]() {
+        [&]() 
+        {
             composition.music.setPlayingOffset(std::min(
                 composition.music.getPlayingOffset() + sf::milliseconds(10000),
                 composition.music.getDuration() - sf::milliseconds(1)));
         }
     );
     musicNextButton->onClick(
-        [&]() {
+        [&]() 
+        {
             composition.autoPlayNext();
             refreshPlaylistListBox();
         }
     );
 
-    addPlaylistButton->onClick(
-        [&]()
+    addPlaylistButton->onClick([&]() 
         {
-            std::string filename = "New Playlist (" + std::to_string(composition.playlists.size()) + ").txt";
-            // Обработать если имеется файл с таким же названием
+            std::string filename = "New Playlist.txt";
+            int i = 1;
+
+            while (fs::exists(composition.dir / filename)) 
+            {
+                filename = "New Playlist (" + std::to_string(i++) + ").txt";
+            }
+
             std::ofstream file(composition.dir / filename);
+            if (!file.is_open()) 
+            {
+                std::cerr << "Failed to create playlist file: " << filename << "\n";
+                return;
+            }
             file.close();
+
             composition.playlists.emplace_back(&composition, filename);
+            composition.selectPlaylist(static_cast<int>(composition.playlists.size()) - 1);
+
             refreshCompositionListBox();
         }
     );
     removePlaylistButton->onClick(
-        [&]() {
+        [&]() 
+        {
             composition.removeCurrentPlaylist();
             refreshCompositionListBox();
         }
     );
 
     addTrackButton->onClick(
-        [&]() {
+        [&]() 
+        {
             if (!composition.hasValidPlaylist())
                 return;
             // Portable file dialog, crossplatform
@@ -374,15 +399,19 @@ int main()
                 pfd::opt::multiselect
             ).result();
 
-            if (!files.empty()) {
+            if (!files.empty()) 
+            {
                 Playlist& playlist = composition.currentPlaylist();
-                for (const auto& entry : files) {
+                for (const auto& entry : files) 
+                {
                     fs::path filepath = entry;
-                    if (isFileExtCorrect(entry)) {
+                    if (isFileExtCorrect(entry)) 
+                    {
                         std::cout << "User added file: \"" << entry << "\"\n";
                         playlist.tracks.push_back(entry);
                     }
-                    else {
+                    else 
+                    {
                         std::cerr << "ERROR: File was declined (wrong file extension or is a copy of exist file): \"" << entry << "\"\n";
                     }
                 }
@@ -392,13 +421,15 @@ int main()
         }
     );
     removeTrackButton->onClick(
-        [&]() {
+        [&]() 
+        {
             composition.removeCurrentTrack();
             refreshPlaylistListBox();
         }
     );
 
-    auto shiftTrackUp = [&]() {
+    auto shiftTrackUp = [&]() 
+        {
             if (!composition.swapTrackUp())
                 return;
             playlistListBox->setEnabled(false);
@@ -406,7 +437,8 @@ int main()
             playlistListBox->setEnabled(true);
             refreshPlaylistListBox();
         };
-    auto shiftTrackDown = [&]() {
+    auto shiftTrackDown = [&]() 
+        {
             if (!composition.swapTrackDown())
                 return;
             playlistListBox->setEnabled(false);
@@ -429,78 +461,92 @@ int main()
     //    }
     //);
     volumeSlider->onValueChange(
-        [&](float volume) {
+        [&](float volume) 
+        {
             composition.music.setVolume(volume);
             volumeLabel->setText(std::to_string(static_cast<int>(volume)) + "%");
         }
     );
 
     // For some reason, tgui::CheckBox::isChecked() is reversed
-    replayCheck->onChange([&](bool checked) {
+    replayCheck->onChange([&](bool checked) 
+        {
             composition.music.setLooping(checked);
         }
     );
-    autoPlayCheck->onChange([&](bool checked) {
+    autoPlayCheck->onChange([&](bool checked) 
+        {
             composition.shouldAutoPlay = checked;
         }
     );
-    shuffleCheck->onChange([&](bool checked) {
+    shuffleCheck->onChange([&](bool checked) 
+        {
             composition.shouldShuffle = checked;
         }
     );
 
     // Main cycle
-    while (window.isOpen()) {
-        while (const std::optional event = window.pollEvent()) {
+    while (window.isOpen()) 
+    {
+        while (const std::optional event = window.pollEvent()) 
+        {
             gui.handleEvent(*event);
 
-            if (event->is<sf::Event::Closed>()) {
+            if (event->is<sf::Event::Closed>()) 
+            {
                 std::cout << "=== Closing ===" << std::endl;
                 composition.unloadMusic();
                 window.close();
             }
 
-            if (event->is<sf::Event::KeyPressed>()) {
+            if (event->is<sf::Event::KeyPressed>()) 
+            {
                 // Writes scancode of the key independent from keyboard layout
                 const auto* key = event->getIf<sf::Event::KeyPressed>();
-                if (key) {
+                if (key) 
+                {
                     std::cout
                         << "Key pressed: "
                         << sf::Keyboard::getDescription(key->scancode).toAnsiString()
                         << std::endl;
                 }
 
-                switch (key->code) {
-                case(sf::Keyboard::Key::Space):
-                    playbackButtonClick();
-                    break;
-                case(sf::Keyboard::Key::Backspace):
-                    composition.stopMusic();
-                    break;
-                case(sf::Keyboard::Key::PageUp):
-                    composition.swapTrackUp();
-                    break;
-                case(sf::Keyboard::Key::PageDown):
-                    composition.swapTrackDown();
-                    break;
-                case(sf::Keyboard::Key::Left):
-                    musicBackwardButton->onClick.emit(musicBackwardButton.get(), tgui::Vector2f());
-                    break;
-                case(sf::Keyboard::Key::Right):
-                    musicForwardButton->onClick.emit(musicForwardButton.get(), tgui::Vector2f());
-                    break;
+                switch (key->code) 
+                {
+                    case(sf::Keyboard::Key::Space):
+                        playbackButtonClick();
+                        break;
+                    case(sf::Keyboard::Key::Backspace):
+                        composition.stopMusic();
+                        break;
+                    case(sf::Keyboard::Key::PageUp):
+                        composition.swapTrackUp();
+                        break;
+                    case(sf::Keyboard::Key::PageDown):
+                        composition.swapTrackDown();
+                        break;
+                    case(sf::Keyboard::Key::Left):
+                        musicBackwardButton->onClick.emit(musicBackwardButton.get(), tgui::Vector2f());
+                        break;
+                    case(sf::Keyboard::Key::Right):
+                        musicForwardButton->onClick.emit(musicForwardButton.get(), tgui::Vector2f());
+                        break;
                 }
             }
         }
 
-        if (composition.music.getStatus() != sf::Music::Status::Playing) {
+        if (composition.music.getStatus() != sf::Music::Status::Playing) 
+        {
             // Check if music should be playing, but isn't
-            if (composition.isMusicPlaying) {
-                if (composition.shouldAutoPlay) {
+            if (composition.isMusicPlaying) 
+            {
+                if (composition.shouldAutoPlay) 
+                {
                     composition.autoPlayNext();
                     refreshPlaylistListBox();
                 }
-                else {
+                else 
+                {
                     composition.stopMusic();
                     composition.loadMusic();
                 }
@@ -533,7 +579,7 @@ void applyBorderStyle(const Ptr& widget)
         r->setBorderColorFocused(tgui::Color::Green);
 
     if constexpr (requires { r->setBorderColorDown(tgui::Color::Green); })
-        r->setBorderColorDown(tgui::Color::Green);                  // будет вызвано только там, где поддерживается
+        r->setBorderColorDown(tgui::Color::Green);              
 }
 
 void applyCheckBoxStyle(const tgui::CheckBox::Ptr& cb)

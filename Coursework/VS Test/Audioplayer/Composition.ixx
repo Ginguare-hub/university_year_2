@@ -24,7 +24,8 @@ export class Composition;
 export bool isFileExtCorrect(fs::path filepath);
 export bool within(int x, int minInc, int maxExc);
 
-export class Playlist {
+export class Playlist 
+{
 public:
     Composition * parent;
     std::string filename;                   // Хранит название файла и его расширение (обычно .txt)
@@ -42,7 +43,8 @@ private:
 
 
 
-export class Composition {
+export class Composition 
+{
 public:
     std::vector<Playlist> playlists;
     fs::path dir;
@@ -90,25 +92,30 @@ Playlist::Playlist(Composition * parent, std::string filename) :
         throw "File failed to load!";
 
     std::string line;
-    while(std::getline(file, line)) {
+    while(std::getline(file, line)) 
+    {
         if(isFileExtCorrect(line))
             tracks.push_back(line);
     }
-    auto last = std::unique(tracks.begin(), tracks.end());
-    tracks.erase(last, tracks.end());
+    //auto last = std::unique(tracks.begin(), tracks.end());
+    //tracks.erase(last, tracks.end());
 }
 
-bool Playlist::hasValidTrack() {
-    return within(selection, 0, tracks.size());
+bool Playlist::hasValidTrack() 
+{
+    return within(selection, 0, static_cast<int>(tracks.size()));
 }
-fs::path & Playlist::currentTrack() {
+fs::path & Playlist::currentTrack() 
+{
     return tracks[selection];
 }
-void Playlist::shuffle() {
+void Playlist::shuffle() 
+{
     std::shuffle(tracks.begin(), tracks.end(), RNG);
 }
 
-void Playlist::saveToFile() {
+void Playlist::saveToFile()
+{
     std::ofstream file(parent->dir / filename);
     if (!file.is_open())
         throw "File failed to load!";
@@ -123,52 +130,72 @@ Composition::Composition(std::string dir):
     if (!fs::is_directory(dir))
         fs::create_directories(dir);
 
-    for(const auto& entry : fs::directory_iterator(dir)) {
-        if(entry.is_regular_file()) {
+    for(const auto& entry : fs::directory_iterator(dir)) 
+    {
+        if(entry.is_regular_file()) 
+        {
             playlists.emplace_back(this, entry.path().filename().string());
         }
     }
 }
 
 
-Playlist & Composition::operator[](std::size_t index) {
+Playlist & Composition::operator[](std::size_t index) 
+{
     return playlists[index];
 }
-const Playlist & Composition::operator[](std::size_t index) const {
+const Playlist & Composition::operator[](std::size_t index) const 
+{
     return playlists[index];
 }
 
-bool Composition::unloadMusic() {
+bool Composition::unloadMusic() 
+{
     music.stop();
     isMusicPlaying = false;
     isMusicLoaded = false;
     return true;
 }
-bool Composition::loadMusic() {
+bool Composition::loadMusic() 
+{
     if(!hasValidTrack())
         return false;
-    if(music.openFromFile(currentTrack())) {
+    if(music.openFromFile(currentTrack())) 
+    {
         isMusicLoaded = true;
         return true;
     }
     return false;
 }
-bool Composition::playMusic() {
-    if(!isMusicLoaded)
-        return false;
-    isMusicPlaying = true;
-    music.play();
-    return true;
+bool Composition::playMusic() 
+{
+    bool isAccepted{ false };
+
+    if (isMusicLoaded)
+    {
+        isMusicPlaying = true;
+        music.play();
+        isAccepted = true;
+    }
+
+    return isAccepted;
 }
-bool Composition::pauseMusic() {
-    if(!isMusicLoaded)
-        return false;
-    isMusicPlaying = false;
-    music.pause();
-    return true;
+bool Composition::pauseMusic() 
+{
+    bool isAccepted{ false };
+
+    if (isMusicLoaded)
+    {
+        isMusicPlaying = false;
+        music.pause();
+        isAccepted = true;
+    }
+
+    return isAccepted;
 }
 
-bool Composition::stopMusic() {
+bool Composition::stopMusic() 
+{
     if(!isMusicLoaded)
         return false;
     isMusicPlaying = false;
@@ -176,23 +203,28 @@ bool Composition::stopMusic() {
     return true;
 }
 
-bool Composition::hasValidPlaylist() {
-    return within(selection, 0, playlists.size());
+bool Composition::hasValidPlaylist() 
+{
+    return within(selection, 0, static_cast<int>(playlists.size()));
 }
 
-bool Composition::hasValidTrack() {
+bool Composition::hasValidTrack() 
+{
     return hasValidPlaylist() && currentPlaylist().hasValidTrack();
 }
 
-Playlist & Composition::currentPlaylist() {
+Playlist & Composition::currentPlaylist() 
+{
     return playlists[selection];
 }
 
-fs::path & Composition::currentTrack() {
+fs::path & Composition::currentTrack() 
+{
     return playlists[selection].currentTrack();
 }
 
-void Composition::selectPlaylist(int newSelection) {
+void Composition::selectPlaylist(int newSelection) 
+{
     if(newSelection == selection)
         return;
     unloadMusic();
@@ -201,7 +233,8 @@ void Composition::selectPlaylist(int newSelection) {
         selectTrack(currentPlaylist().selection);
 }
 
-void Composition::selectTrack(int newSelection) {
+void Composition::selectTrack(int newSelection) 
+{
     if(!hasValidPlaylist() || currentPlaylist().selection == newSelection)
         return;
     bool wasMusicPlaying = isMusicPlaying;
@@ -212,23 +245,27 @@ void Composition::selectTrack(int newSelection) {
         playMusic();
 }
 
-void Composition::autoPlayNext() {
+void Composition::autoPlayNext() 
+{
     if(!hasValidTrack())
         return;
     unloadMusic();
     Playlist & playlist = currentPlaylist();
-    if(playlist.selection == playlist.tracks.size()-1) {
+    if(playlist.selection == playlist.tracks.size()-1) 
+    {
         if(shouldShuffle)
             playlist.shuffle();
         playlist.selection = 0;
-    } else
+    } 
+    else
         ++playlist.selection;
     loadMusic();
     if(shouldAutoPlay)
         playMusic();
 }
 
-bool Composition::swapTrackUp() {
+bool Composition::swapTrackUp() 
+{
     if(!hasValidTrack())
         return false;
     Playlist& playlist = currentPlaylist();
@@ -242,7 +279,8 @@ bool Composition::swapTrackUp() {
     return true;
 }
 
-bool Composition::swapTrackDown() {
+bool Composition::swapTrackDown() 
+{
     if(!hasValidTrack())
         return false;
     Playlist& playlist = currentPlaylist();
@@ -256,7 +294,8 @@ bool Composition::swapTrackDown() {
     return true;
 }
 
-bool Composition::removeCurrentTrack() {
+bool Composition::removeCurrentTrack() 
+{
     if(!hasValidTrack())
         return false;
     bool wasMusicPlaying = isMusicPlaying;
@@ -272,7 +311,8 @@ bool Composition::removeCurrentTrack() {
     return true;
 }
 
-bool Composition::removeCurrentPlaylist() {
+bool Composition::removeCurrentPlaylist() 
+{
     if(!hasValidPlaylist())
         return false;
     bool wasMusicPlaying = isMusicPlaying;
@@ -287,15 +327,19 @@ bool Composition::removeCurrentPlaylist() {
     return true;
 }
 
-bool isFileExtCorrect(fs::path filepath) {
-    if(filepath.has_extension()) {
+bool isFileExtCorrect(fs::path filepath)
+{
+    if(filepath.has_extension()) 
+    {
         std::string ext = filepath.extension().string();
         std::transform(
             ext.begin(),
             ext.end(),
             ext.begin(),
-            [](unsigned char c) {
-                return static_cast<char>(std::tolower(c));});
+            [](unsigned char c) 
+            {
+                return static_cast<char>(std::tolower(c));
+            });
 
         if(ext == ".wav"
             || ext == ".flac"
@@ -305,6 +349,7 @@ bool isFileExtCorrect(fs::path filepath) {
     return false;
 }
 
-bool within(int x, int minInc, int maxExc) {
+bool within(int x, int minInc, int maxExc) 
+{
     return minInc <= x && x < maxExc;
 }
