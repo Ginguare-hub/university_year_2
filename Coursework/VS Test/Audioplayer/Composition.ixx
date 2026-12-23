@@ -284,7 +284,7 @@ bool Composition::swapTrackDown()
     if(!hasValidTrack())
         return false;
     Playlist& playlist = currentPlaylist();
-    int newSelection = std::min(playlist.selection+1, (int)playlist.tracks.size()-1);
+    int newSelection = std::min(playlist.selection+1, static_cast<int>(playlist.tracks.size()-1));
     std::cout << "Swapping " << playlist.selection << " with " << newSelection << std::endl;
     if(newSelection == playlist.selection)
         return false;
@@ -296,19 +296,25 @@ bool Composition::swapTrackDown()
 
 bool Composition::removeCurrentTrack() 
 {
+    bool answer;
+
     if(!hasValidTrack())
-        return false;
-    bool wasMusicPlaying = isMusicPlaying;
-    unloadMusic();
-    Playlist & playlist = currentPlaylist();
-    playlist.tracks.erase(playlist.tracks.begin() + playlist.selection);
-    if(playlist.tracks.size() <= playlist.selection)
-        --playlist.selection;
-    playlist.saveToFile();
-    loadMusic();
-    if(shouldAutoPlay && wasMusicPlaying)
-        playMusic();
-    return true;
+        answer = false;
+    else
+    {
+        bool wasMusicPlaying = isMusicPlaying;
+        unloadMusic();
+        Playlist & playlist = currentPlaylist();
+        playlist.tracks.erase(playlist.tracks.begin() + playlist.selection);
+        if(playlist.tracks.size() <= playlist.selection)
+            --playlist.selection;
+        playlist.saveToFile();
+        loadMusic();
+        if(shouldAutoPlay && wasMusicPlaying)
+            playMusic();
+        answer = true;
+    }
+    return answer;
 }
 
 bool Composition::removeCurrentPlaylist() 

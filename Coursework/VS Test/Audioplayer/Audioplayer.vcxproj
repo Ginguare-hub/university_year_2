@@ -114,7 +114,7 @@
       <AdditionalIncludeDirectories>C:\Work\Libraries\TGUI-1.13\include;C:\Work\Libraries\SFML-3.1.0\include;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>C:\Work\Libraries\TGUI-1.13\lib;C:\Work\Libraries\SFML-3.1.0\lib;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>winmm.lib;
@@ -141,6 +141,7 @@ crypt32.lib
 ;bcrypt.lib;
 sfml-network-s-d.lib;
 tgui-s-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -158,7 +159,7 @@ tgui-s-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalIncludeDirectories>C:\Work\Libraries\TGUI-1.13\include;C:\Work\Libraries\SFML-3.1.0\include;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\include;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>C:\Work\Libraries\TGUI-1.13\lib;C:\Work\Libraries\SFML-3.1.0\lib;C:\Work\Libraries\SFML-3.1.0-windows-vc17-64-bit\SFML-3.1.0\lib;C:\Work\Libraries\TGUI-1.13.0-vc17-64bit-for-SFML-3.1.0\TGUI-1.13\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>winmm.lib;
@@ -185,6 +186,7 @@ ws2_32.lib
 bcrypt.lib
 ;sfml-network-s.lib;
 tgui-s.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>

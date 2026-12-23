@@ -18,7 +18,6 @@ import Composition;
 
 namespace fs = std::filesystem;
 
-//const fs::path dir = "playlists";
 const fs::path logo = "assets/logo.png";
 
 //bool isMusicLoaded{ false };
